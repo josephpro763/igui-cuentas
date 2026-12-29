@@ -1,0 +1,12 @@
+{
+  "name": "igui-cuentas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Servidor público de Igui: cuentas (hash scrypt) y vídeos de presentación. Sin dependencias.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node construye.mjs",
+    "start": "node server.js"
+  }
+}

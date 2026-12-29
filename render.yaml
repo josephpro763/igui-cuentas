@@ -1,0 +1,23 @@
+# Despliegue en Render. En Render: New + → Blueprint, elige este repo y confirma.
+# Gratis: la página se duerme sin visitas (1ª carga ~30 s) y las cuentas se reinician al reiniciar.
+# Para que las cuentas NO se borren: sube el plan, añade un Disk montado en /datos y pon IGUI_DATOS=/datos (ver abajo).
+services:
+  - type: web
+    name: igui-cuentas
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+    # Cuando quieras cuentas permanentes (plan de pago):
+    #   plan: starter
+    #   disk:
+    #     name: datos
+    #     mountPath: /datos
+    #     sizeGB: 1
+    #   envVars:
+    #     - key: IGUI_DATOS
+    #       value: /datos

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es" data-igui="pagina" data-tema="dia">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Igui, tu taller creativo: dices lo que quieres y sale en dibujo, pixel art, 3D, música o sonido.">
+  <title>Igui</title>
+  <meta name="claude:search" content="Igui es un taller creativo que funciona entero dentro del navegador. Escribes lo que quieres, o lo montas paso a paso, y sale en dibujo, pixel art, modelo 3D, canción o efecto de sonido. Sirve para crear personajes, criaturas, objetos, lugares, sprites animados y música para juegos.">
+  <link rel="icon" type="image/png" href="arte/favicon.png">
+  <link rel="preload" href="arte/igui-pixel.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="arte/pieles.css">
+  <link rel="stylesheet" href="estilo.css">
+  <script src="js/tema.js"></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="salto" href="#hoja">Saltar a tus creaciones</a>
+  <header class="sala" id="sala" aria-label="El taller de Igui"></header>
+  <p class="cargando" id="cargando" role="status">Abriendo el taller…</p>
+  <main>
+    <section class="encargo panel" id="encargo" aria-label="Crear"></section>
+    <section class="tickets" id="tickets" aria-label="Encargos en marcha" aria-live="polite"></section>
+    <section class="hoja panel" id="hoja" tabindex="-1"></section>
+  </main>
+  <footer class="pie" id="pie"></footer>
+  <div class="avisos" id="avisos" role="status" aria-live="polite"></div>
+  <noscript><p class="sinjs">Igui necesita JavaScript para abrir el taller. Actívalo en tu navegador y vuelve a cargar esta página.</p></noscript>
+</body>
+</html>

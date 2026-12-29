@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" data-tema="dia">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Entra en Igui: crea tu cuenta y entra al taller.">
+  <title>Igui · Entrar</title>
+  <link rel="icon" type="image/png" href="arte/favicon.png">
+  <link rel="preload" href="arte/igui-pixel.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="arte/pieles.css">
+  <link rel="stylesheet" href="estilo.css">
+  <script src="js/tema.js"></script>
+  <script type="module" src="js/cuentas.js"></script>
+</head>
+<body>
+  <main class="entrar entrar-dos">
+    <!-- Izquierda: los vídeos, de uno en uno -->
+    <section class="panel videos-sesion" id="sala-videos" aria-label="Igui en acción">
+      <h2 class="videos-titulo">Igui en acción</h2>
+      <p class="entrar-sub">Míralos de uno en uno.</p>
+      <video class="video-mp4" id="peli" controls playsinline preload="metadata"></video>
+      <p class="peli-titulo" id="peli-titulo"></p>
+      <div class="entrar-botones peli-mandos">
+        <button class="boton" id="anterior" type="button">◀ Anterior</button>
+        <span class="peli-cuenta" id="peli-cuenta"></span>
+        <button class="boton" id="siguiente" type="button">Siguiente ▶</button>
+      </div>
+    </section>
+
+    <!-- Derecha: entrar o crear cuenta; al entrar, se abre el taller -->
+    <section class="panel entrar-caja" id="puerta">
+      <div id="formulario">
+        <h1>Entra en Igui</h1>
+        <p class="entrar-sub">Crea tu cuenta y entra al taller.</p>
+        <form id="form" class="entrar-form">
+          <label>Nombre
+            <input id="nombre" name="nombre" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24" required>
+          </label>
+          <label>Contraseña
+            <input id="contra" name="contra" type="password" autocomplete="current-password" minlength="4" required>
+          </label>
+          <p class="entrar-mal" id="mal" role="alert"></p>
+          <div class="entrar-botones">
+            <button class="boton principal" id="btn-entrar" type="submit">Entrar</button>
+            <button class="boton" id="btn-registro" type="button">Crear cuenta</button>
+          </div>
+        </form>
+        <p class="entrar-nota">Tu contraseña se guarda cifrada (hash), nunca tal cual.</p>
+      </div>
+
+      <div id="bienvenida" hidden>
+        <h1>¡Hola, <span id="yo"></span>!</h1>
+        <p class="entrar-sub">Ya estás dentro. Entra al taller de Igui para crear.</p>
+        <div class="entrar-botones">
+          <a class="boton principal" id="ir-taller" href="/taller/">Entrar al editor</a>
+          <button class="boton" id="salir" type="button">Salir</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
