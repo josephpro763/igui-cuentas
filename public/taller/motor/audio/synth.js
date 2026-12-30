@@ -29,7 +29,7 @@ export const VOICES = {
   piano: { kind: 'piano', a: 0.002, r: 0.35, gain: 0.8 }, rhodes: { kind: 'fm', ratio: 14, index: 0.55, idec: 9, ratio2: 1, index2: 1.0, a: 0.003, d: 2.2, s: 0.18, r: 0.35, trem: 0.18, gain: 0.7 }, campana: { kind: 'fm', ratio: 3.5, index: 3.2, idec: 2.4, a: 0.002, d: 1.9, s: 0, r: 0.8, gain: 0.5 }, cajita: { kind: 'fm', ratio: 4, index: 1.3, idec: 7, a: 0.001, d: 1.2, s: 0, r: 0.6, gain: 0.55 }, marimba: { kind: 'fm', ratio: 4, index: 0.9, idec: 22, a: 0.001, d: 0.42, s: 0, r: 0.15, gain: 0.85 }, vibrafono: { kind: 'fm', ratio: 4, index: 0.7, idec: 3, a: 0.002, d: 2.4, s: 0, r: 0.5, trem: 0.35, gain: 0.7 },
   guitarra: { kind: 'pluck', bright: 0.45, damp: 0.9962, r: 0.12, gain: 0.8 }, nylon: { kind: 'pluck', bright: 0.28, damp: 0.9955, r: 0.15, gain: 0.95 }, arpa: { kind: 'pluck', bright: 0.6, damp: 0.9972, r: 0.5, gain: 0.8 }, koto: { kind: 'pluck', bright: 0.85, damp: 0.995, r: 0.2, gain: 0.75 }, distorsion: { kind: 'pluck', bright: 0.8, damp: 0.998, r: 0.06, drive: 9, lp: 3600, gain: 0.42 },
   bajo: { wave: 'saw', a: 0.004, d: 0.16, s: 0.65, r: 0.06, lp: 260, lenv: 900, ldec: 7, q: 1.1, sub: 0.55, gain: 0.8 }, bajosub: { kind: 'fm', ratio: 1, index: 0.75, idec: 0.8, a: 0.006, d: 0.2, s: 0.85, r: 0.08, gain: 0.78 }, contrabajo: { kind: 'pluck', bright: 0.16, damp: 0.9965, r: 0.08, sub: 0.5, gain: 1.15 }, acido: { wave: 'saw', a: 0.002, d: 0.14, s: 0.35, r: 0.04, lp: 240, lenv: 3200, ldec: 13, q: 5.5, gain: 0.6 }, bajosintetico: { wave: 'saw', voices: 2, det: 0.09, a: 0.003, d: 0.2, s: 0.55, r: 0.05, lp: 380, lenv: 1500, ldec: 9, q: 1.4, sub: 0.5, gain: 0.7 },
-  cuerdas: { wave: 'saw', voices: 5, det: 0.13, a: 0.22, d: 0.4, s: 0.85, r: 0.45, lp: 2300, vib: 0.1, gain: 0.34 }, pizzicato: { kind: 'pluck', bright: 0.3, damp: 0.984, r: 0.1, gain: 0.95 }, chelo: { wave: 'saw', voices: 2, det: 0.05, a: 0.09, d: 0.3, s: 0.85, r: 0.2, lp: 1500, vib: 0.22, gain: 0.55 }, metales: { wave: 'saw', voices: 3, det: 0.06, a: 0.05, d: 0.18, s: 0.8, r: 0.16, lp: 700, lenv: 2600, ldec: 3.2, vib: 0.08, gain: 0.45 }, coro: { kind: 'choir', a: 0.25, d: 0.3, s: 0.9, r: 0.5, gain: 0.6 },
+  cuerdas: { wave: 'saw', voices: 5, det: 0.13, a: 0.22, d: 0.4, s: 0.85, r: 0.45, lp: 2300, vib: 0.1, gain: 0.34 }, pizzicato: { kind: 'pluck', bright: 0.3, damp: 0.984, r: 0.1, gain: 0.95 }, chelo: { wave: 'saw', voices: 2, det: 0.05, a: 0.09, d: 0.3, s: 0.85, r: 0.2, lp: 1500, vib: 0.22, gain: 0.55 }, metales: { wave: 'saw', voices: 3, det: 0.06, a: 0.05, d: 0.18, s: 0.8, r: 0.16, lp: 700, lenv: 2600, ldec: 3.2, vib: 0.08, gain: 0.45 }, coro: { kind: 'choir', a: 0.25, d: 0.3, s: 0.9, r: 0.5, gain: 0.6 }, voz: { kind: 'choir', voices: 1, a: 0.05, d: 0.16, s: 0.9, r: 0.18, vib: 0.45, breath: 0.015, lp: 3200, gain: 1 },
   flauta: { wave: 'triangle', a: 0.045, d: 0.1, s: 0.85, r: 0.1, vib: 0.2, breath: 0.05, gain: 0.75 }, ocarina: { wave: 'sine', a: 0.03, d: 0.1, s: 0.9, r: 0.12, vib: 0.22, breath: 0.03, gain: 0.8 }, clarinete: { wave: 'square', a: 0.035, d: 0.1, s: 0.8, r: 0.08, lp: 1700, vib: 0.1, gain: 0.45 }, acordeon: { wave: 'saw', voices: 3, det: 0.11, a: 0.03, d: 0.1, s: 0.9, r: 0.07, lp: 2600, gain: 0.34 },
   almohadilla: { wave: 'saw', voices: 6, det: 0.17, a: 0.8, d: 0.6, s: 0.85, r: 1.1, lp: 1100, gain: 0.3 }, almohadilla2: { wave: 'triangle', voices: 4, det: 0.12, a: 0.6, d: 0.5, s: 0.9, r: 1.1, lp: 2200, gain: 0.45 }, supersierra: { wave: 'saw', voices: 7, det: 0.2, a: 0.006, d: 0.3, s: 0.75, r: 0.18, lp: 6200, gain: 0.3 }, solista: { wave: 'saw', voices: 2, det: 0.07, a: 0.008, d: 0.2, s: 0.7, r: 0.12, lp: 3400, lenv: 1800, ldec: 5, q: 1.2, vib: 0.18, gain: 0.45 }, arpegio: { wave: 'saw', voices: 2, det: 0.06, a: 0.002, d: 0.15, s: 0.25, r: 0.08, lp: 900, lenv: 3600, ldec: 12, q: 1.6, gain: 0.45 }, organo: { wave: 'organ', a: 0.01, d: 0.05, s: 0.95, r: 0.06, trem: 0.12, gain: 0.5 }, silbido: { wave: 'sine', a: 0.03, d: 0.05, s: 0.9, r: 0.09, vib: 0.3, breath: 0.06, gain: 0.7 },
 };
@@ -87,6 +87,38 @@ function piano(out, at, note, f0, len, N, g, vel, rng) {
   }
   let nz = 0; for (let i = 0; i < 1300 && i < N; i++) { nz += (rng.next() * 2 - 1 - nz) * 0.22; buf[i] += nz * 0.5 * Math.exp((-i / RATE) * 120); }
   let e = 1; for (let i = 0; i < N; i++) { if (i > L) e *= fall; out[at + i] += (buf[i] / sum) * 1.9 * g * Math.min(1, i / 60) * (i > L ? e * Math.max(0, 1 - (i - L) / rel) : 1); }
+}
+
+// ---------------------------------------------------------------- voz cantada
+// Fuente glótica (sierra) filtrada por los formantes de cada vocal española, con vibrato y un ataque de consonante.
+const VOWELS = { a: [800, 1150, 2800], e: [460, 1800, 2520], i: [300, 2200, 3000], o: [480, 900, 2500], u: [320, 760, 2300] };
+const VNORM = { a: 0.3, e: 0.3, i: 0.17, o: 0.28, u: 0.13 }; // iguala el volumen entre vocales (unas resuenan más)
+const AIRE = new Set('sfjzxc'.split('')), GOLPE = new Set('ptkqbdg'.split('')), NARIZ = new Set('mnñ'.split(''));
+export function playVoz(out, at, note, dur, vel = 0.8, syl = null, rng = new Rng(1)) {
+  const f0 = hz(note), rel = 0.2, len = dur, N = Math.min(secs(len + rel), out.length - at); if (N <= 0 || f0 > RATE * 0.45) return;
+  // Los formantes MANDAN (es lo que hace distinguir la vocal). F1 fuerte, F2 marca la vocal, F3 brillo.
+  const vw = (syl && VOWELS[syl.v]) || VOWELS.a, up = note > 66 ? 1.04 : 1, GAN = [1, 0.75, 0.38, 0.2], QF = [6, 8.5, 6.5, 5.5], NEUT = [500, 1500, 2500, 3300];
+  const vwT = [...vw, 3300].map((f) => Math.min(f * up, RATE * 0.46)), vw0 = vwT.map((f, k) => f + (NEUT[k] - f) * 0.5); // 4º formante de «presencia» + arranque centrado
+  const F = vwT.map(() => new SVF()), gl = 0.06; // transición de formantes (coarticulación)
+  const c = syl && syl.c ? syl.c[0] : '', aire = AIRE.has(c), golpe = GOLPE.has(c), nariz = NARIZ.has(c), on = golpe ? 0.03 : aire ? 0.06 : nariz ? 0.05 : c ? 0.022 : 0.01;
+  const a = 0.026, d = 0.12, s = 0.9, g = vel, coef = Math.min(1, (TAU * f0 * 3) / RATE), nrm = VNORM[(syl && syl.v) || 'a'] || 0.3;
+  const scoop = 0.08 + rng.next() * 0.1, vrate = 5 + rng.next() * 0.8, vdep = 0.02 + rng.next() * 0.012, tcoef = Math.min(1, (TAU * (f0 * 11 + 3600)) / RATE); // afinación casi plana, vibrato con azar
+  let ph = rng.next(), body = 0, nz = 0, hum = 0, jit = 0, drift = 0, tilt = 0;
+  for (let i = 0; i < N; i++) {
+    const t = i / RATE, e = env(t, len, a, d, s, rel), gf = Math.min(1, t / gl);
+    for (let k = 0; k < F.length; k++) F[k].set(vw0[k] + (vwT[k] - vw0[k]) * gf, QF[k]); // boca que se abre hacia la vocal
+    jit += (rng.next() - 0.5 - jit) * 0.004; drift += (rng.next() - 0.5 - drift) * 0.0012; // micro-desafinación y deriva humana
+    const scp = t < 0.03 ? Math.pow(2, (-scoop / 12) * (1 - t / 0.03)) : 1; // «scoop» mínimo al atacar (sin theremin)
+    const vib = 1 + vdep * Math.sin(TAU * (vrate + drift) * t) * Math.min(1, Math.max(0, (t - 0.12) * 3.2)) + jit * 0.012;
+    ph = (ph + (f0 / RATE) * vib * scp) % 1; const src = WAVES.saw(ph, f0 / RATE);
+    body += (src - body) * coef; // pecho: fundamental + primeros armónicos (que no sea un silbido)
+    let form = 0; for (let k = 0; k < F.length; k++) { F[k].run(src); form += F[k].band * GAN[k]; }
+    nz += (rng.next() * 2 - 1 - nz) * 0.45; let y = (form * 1.5 + body * 0.5 + nz * 0.05) * nrm;
+    y *= 1 + 0.05 * Math.sin(TAU * (vrate + drift) * t + 0.9) * Math.min(1, Math.max(0, (t - 0.12) * 3)); // shimmer (temblor de intensidad)
+    if (t < on) { const k = t / on; if (aire) { y = y * k + nz * 0.15 * (1 - 0.3 * k); } else if (golpe) { y = t < on * 0.55 ? nz * 0.02 : y * ((t - on * 0.55) / (on * 0.45)); } else if (nariz) { hum += (Math.sin(TAU * ph) - hum) * 0.03; y = y * k * 0.6 + hum * 0.4; } else y *= k; }
+    tilt += (y - tilt) * tcoef; y = tilt + (y - tilt) * 0.75; // deja pasar más armónicos (voz áspera, no flauta)
+    out[at + i] += Math.tanh(y * 1.1) * e * g; // límite suave: nunca satura
+  }
 }
 
 // ---------------------------------------------------------------- batería

@@ -1,0 +1,19 @@
+{
+  "name": "igui",
+  "productName": "Igui",
+  "version": "0.0.9",
+  "description": "Estudio creativo local: pixel art, imágenes, modelos 3D, música y efectos. Claude se conecta por MCP.",
+  "author": "josephpro763",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "src/app/server.js",
+  "bin": { "igui": "src/app/cli.js" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/app/cli.js estudio",
+    "mcp": "node src/app/mcp-stdio.js",
+    "crear": "node src/app/cli.js crear",
+    "test": "node --test \"test/*.test.js\""
+  }
+}

@@ -41,6 +41,11 @@ export class Cuentas {
   abreSesion(usuario) { const token = crypto.randomBytes(24).toString('hex'); const ahora = Date.now(); this.sesiones.set(token, { usuario, desde: ahora, visto: ahora }); return { token, usuario }; }
   quien(token) { if (!token) return null; const s = this.sesiones.get(token); if (!s) return null; if (Date.now() - s.visto > this.vida) { this.sesiones.delete(token); return null; } s.visto = Date.now(); return s.usuario; }
   sale(token) { this.sesiones.delete(token); }
+
+  // Token largo y persistente para conectar Claude a esta cuenta por MCP (una URL secreta por usuario).
+  conector(usuario, { nuevo = false } = {}) { const n = limpiaNombre(usuario), u = this.datos.usuarios[n]; if (!u) return null; if (nuevo || !u.conector) { u.conector = crypto.randomBytes(24).toString('hex'); this.guardar(); } return u.conector; }
+  porConector(token) { if (!token || token.length < 20) return null; for (const [n, u] of Object.entries(this.datos.usuarios)) if (u.conector === token) return n; return null; }
+
   get cuantas() { return Object.keys(this.datos.usuarios).length; }
 }
 

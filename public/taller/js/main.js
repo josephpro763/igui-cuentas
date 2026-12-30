@@ -6,6 +6,7 @@ import { Barra } from './crear.js';
 import { Creaciones, Papelera } from './gallery.js';
 import { abrirMesa, cerrarMesa } from './detail.js';
 import { Ajustes, Conexion } from './mas.js';
+import { avisoNovedad } from './novedades.js';
 
 const HOJAS = { creaciones: ['Mis creaciones', Creaciones], ajustes: ['Ajustes', Ajustes], papelera: ['Papelera', Papelera], claude: ['Conectar con Claude', Conexion] };
 let sala, barra, actual = null, detalle = '', vista = null;
@@ -29,7 +30,7 @@ async function decorar() { const [v, u] = await Promise.all(['api/creaciones?fav
 async function arrancar() {
   const cargando = $('#cargando'); await conectar((v) => { cargando.style.setProperty('--v', v); });
   await Promise.all([cargarArte(), cargarCatalogo(), api.ver('api/estado').then((e) => { mundo.estado = e; for (const j of e.trabajos) mundo.trabajos.set(j.n, j); }), document.fonts.load('20px "Igui Pixel"')]);
-  cargando.remove(); sala = new Sala($('#sala'), { alElegir: elegir, alTema: () => tema() }); barra = new Barra($('#encargo'), $('#tickets')); luces(); vaciar($('#pie'), enPagina ? 'Igui trabaja dentro de tu navegador: lo que escribes y lo que creas se queda en este dispositivo.' : 'Igui trabaja en este ordenador, sin internet. Lo que creas es tuyo.');
+  cargando.remove(); sala = new Sala($('#sala'), { alElegir: elegir, alTema: () => tema() }); barra = new Barra($('#encargo'), $('#tickets')); luces(); avisoNovedad($('#sala'), mundo.estado.version); vaciar($('#pie'), enPagina ? 'Igui trabaja dentro de tu navegador: lo que escribes y lo que creas se queda en este dispositivo.' : 'Igui trabaja en este ordenador, sin internet. Lo que creas es tuyo.');
   oir('trabajo', (j) => sala.trabajo(j)); oir('nueva', (c) => { sala.nueva(c).then(decorar); }); for (const s of ['borrada', 'cambio']) oir(s, decorar); oir('visitas', (v) => sala.visita(v)); oir('suena', (si) => sala.suena(si)); oir('fallo', fallo); oir('hola', (d) => { sala.visita(d.visitas); for (const j of d.trabajos) sala.trabajo(j); });
   let perdido = null; oir('conexion', (si) => { if (si) { perdido?.(); if (perdido) avisar('Igui ha vuelto.'); perdido = null; } else setTimeout(() => { if (!mundo.conectado && !perdido) perdido = avisar('Igui está dormido. Ábrelo con «Igui.cmd» y esta página volverá sola.', { tipo: 'mal', segundos: 86400 }); }, 2500); });
   sala.visita(mundo.estado.visitas); for (const j of mundo.trabajos.values()) sala.trabajo(j); decorar(); addEventListener('hashchange', ir); ir(); escuchar();

@@ -60,7 +60,7 @@ function lettering(text) {
 const STRONG_MUSIC = new Set(['lofi', 'lo-fi', 'synthwave', 'retrowave', 'techno', 'tecno', 'salsa', 'reggae', 'reggaeton', 'regueton', 'jazz', 'blues', 'trap', 'hip', 'rap', 'funk', 'chiptune', 'dnb', 'bossa', 'cumbia', 'bachata', 'merengue', 'vals', 'nana', 'villancico', 'villancicos', 'balada', 'fanfarria', 'ambient', 'polka', 'dembow', 'edm', 'trance', 'waltz', 'lullaby', 'orquesta', 'orquestal', 'sinfonia', 'rockera', 'mambo', 'rumba', 'outrun']);
 const AUDIO = ['music', 'moodmusic', 'instrument', 'kind', 'length', 'loop', 'tempo', 'nodrums', 'mode', 'random', 'again', 'hour', 'link'];
 
-function readMusic(toks, nums, base = null) {
+function readMusic(toks, nums, base = null, raw = '') {
   const o = base ? { ...base.musica } : {}, votes = new Map(); let title = null, changes = 0;
   for (let i = 0; i < toks.length;) {
     if (toks[i].sep) { i++; continue; } const m = longest(toks, i, AUDIO); if (!m) { i++; continue; } const y = m.types, raw = toks.slice(i, i + m.n).map((t) => t.w).join(' '), before = toks[i - 1]?.w, first = i; i += m.n;
@@ -78,6 +78,8 @@ function readMusic(toks, nums, base = null) {
   if (nums.segundos) { o.segundos = Math.max(4, Math.min(300, nums.segundos)); changes++; } if (nums.bpm) { o.bpm = Math.max(40, Math.min(220, nums.bpm)); changes++; } if (nums.tono !== undefined) { o.tono = nums.tono; o.modo = nums.modo; changes++; }
   if (!o.estilo) o.estilo = o.animo === 'triste' ? 'piano' : o.animo === 'tranquila' ? 'ambiental' : o.animo === 'intensa' ? 'jefe' : o.animo === 'oscura' ? 'misterio' : { piano: 'piano', koto: 'japonesa', distorsion: 'rock', nylon: 'granja', guitarra: 'granja', cajita: 'nana', organo: 'terror', acordeon: 'circo', arpa: 'fantasia', cuerdas: 'epica', metales: 'epica', coro: 'epica', solista: 'synthwave', pulso25: 'chiptune' }[o.instrumento] || 'aventura';
   const dicho = toks.map((t) => t.w).join(' '), fondo = [['tormenta', /\b(tormenta|truenos)\b/], ['lluvia', /\blluvia\b/], ['olas', /\b(olas|mar)\b/], ['viento', /\bviento\b/], ['fuego', /\b(hoguera|chimenea|fuego)\b/]].find(([, re]) => re.test(dicho) && /\b(de fondo|al fondo|detras|sonido de|sonidos de|ruido de|con (la |las |el )?(lluvia|olas|viento|tormenta|fuego|hoguera))\b/.test(dicho))?.[0]; if (fondo) { o.ambiente = fondo; changes++; } if (/\b(bateria|tambores|percusion|bombo) (muy )?(fuerte|potente|contundente|a tope|pesad[oa])\b/.test(dicho)) { o.bateria = 'fuerte'; changes++; }
+  if (/\b(voz|voces|cantad[ao]s?|cantando|cantar|canta|cante|canten|cantan|cantes|a coro|con coro|coros?|vocaliz\w*|vocal(es)?)\b/.test(raw + ' ' + dicho)) { o.voz = true; changes++; }
+  if (/\b(con letra|con la letra|con su letra|con palabras|que (cante|diga|tenga) (la )?letra)\b/.test(raw + ' ' + dicho)) { o.letra = true; o.voz = true; changes++; }
   if (/^himno/.test(title || '') && !best) o.estilo = 'epica'; return { musica: o, changes, votes: votes.size };
 }
 function readEffect(toks) {
@@ -154,16 +156,16 @@ export function understand(text, { previo = null } = {}) {
   const wantsVisual = seen.length && !(audio && audio.i < seen[0].i);
   if (audio && !pack && !wantsVisual) {
     if (audio.kind === 'efecto') { const e = readEffect(toks); if (claro.extra.despacio && e.id) e.largo ||= 1.6; if (e.id) return finish({ tipo: 'efecto', efecto: e, texto, ...extra }, desconocidas); return doubt(texto, toks, desconocidas, 'efecto'); }
-    const { musica } = readMusic(toks, nums, editing && previo?.tipo === 'musica' ? previo : null); return finish({ tipo: 'musica', musica, texto, ...extra }, desconocidas);
+    const { musica } = readMusic(toks, nums, editing && previo?.tipo === 'musica' ? previo : null, low); return finish({ tipo: 'musica', musica, texto, ...extra }, desconocidas);
   }
   if (editing && previo.tipo === 'musica' && !newThing) {
-    const r = readMusic(toks, nums, previo), again = /\b(otra|otro|distint|diferente|variacion|version|again|another)/.test(low);
+    const r = readMusic(toks, nums, previo, low), again = /\b(otra|otro|distint|diferente|variacion|version|again|another)/.test(low);
     if (r.changes || again) { const { titulo: _t, resumen: _r, avisos: _a, corregidas: _c, desconocidas: _d, ...old } = previo; return finish({ ...old, musica: r.musica, ...(again ? { semilla: (previo.semilla ?? 1) + 1 } : {}), texto, ...extra, retoque: true }, desconocidas); }
   }
   if (!pack && !seen.length) {
     const strong = toks.some((t, i) => STRONG_MUSIC.has(t.w) && !dentro.has(i) && !(t.w === 'rap' && i)), rock = !previo && /^(?:(?:hard|punk|indie|pop) rock|(?:heavy|death|thrash) metal|metal|rock)(?: (?:y |muy |bien |mas )?(?:triste|alegre|relajante|suave|lento|rapido|tranquilo|duro|pesado|clasico|instrumental|intenso|epico|oscuro|and roll|progresivo|psicodelico|alternativo))*$/.test(toks.map((t) => t.w).join(' ')) || !isEnglish(toks) && toks.some((t, i) => /^(rock|metal|disco|house|piano)$/.test(t.w) && !dentro.has(i) && i <= lead + 1 && !/^(una?|el|la|de|del)$/.test(toks[i - 1]?.w || '')) && /\b(rock|metal|disco|house|piano)\b.*\b(triste|alegre|relajante|suave|años|lent[oa]|rapid[oa]|tranquil[oa]|duro|pesado|clasic[oa]|instrumental)\b/.test(low);
     const notes = nums.bpm || nums.tono !== undefined || toks.some((t, i) => !t.sep && longest(toks, i, ['nodrums']));
-    if ((strong || rock || notes) && !(previo && previo.tipo !== 'musica' && editing)) { const { musica } = readMusic(toks, nums); return finish({ tipo: 'musica', musica, texto, ...extra }, desconocidas); }
+    if ((strong || rock || notes) && !(previo && previo.tipo !== 'musica' && editing)) { const { musica } = readMusic(toks, nums, undefined, low); return finish({ tipo: 'musica', musica, texto, ...extra }, desconocidas); }
   }
   if (editing && previo.tipo === 'efecto' && !newThing) { const e = readEffect(toks), again = /\b(otra|otro|distint|diferente|variacion|version|again|another|parecid)/.test(low); if (again && !e.id) return finish({ ...previo, semilla: (previo.semilla ?? 1) + 1, texto, retoque: true }, []); if (!e.id && (e.tono || e.largo)) return finish({ ...previo, efecto: { ...previo.efecto, ...e, id: previo.efecto.id }, texto, retoque: true }, []); }
 

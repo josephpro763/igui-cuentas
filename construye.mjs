@@ -38,5 +38,12 @@ fs.rmSync(path.join(TALLER, 'entrar.html'), { force: true });
 fs.rmSync(path.join(TALLER, 'video'), { recursive: true, force: true });
 fs.rmSync(path.join(TALLER, 'js', 'cuentas.js'), { force: true });
 
+// 5) el motor node (fuera de public/, para que el servidor sirva el MCP remoto a Claude; NO se sirve como estático)
+const ENGINE = path.join(AQUI, 'engine');
+fs.rmSync(ENGINE, { recursive: true, force: true });
+fs.cpSync(path.resolve(AQUI, '..', 'src'), path.join(ENGINE, 'src'), { recursive: true });
+fs.copyFileSync(path.resolve(AQUI, '..', 'package.json'), path.join(ENGINE, 'package.json'));
+console.log('engine/ listo (motor node para el MCP remoto)');
+
 const n = fs.readdirSync(OUT, { recursive: true }).length;
 console.log(`public/ listo: ${n} entradas en ${OUT}`);

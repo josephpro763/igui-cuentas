@@ -27,10 +27,27 @@ const trozo = (titulo, nota, texto) => h('section.bloque', h('h3', titulo), h('p
 /** La puerta por la que entra Claude */
 export class Conexion {
   constructor(raiz) {
-    this.estado = h('div.fila'); if (enPagina) { raiz.append(...encabezar('Conectar con Claude', 'Eso solo se puede con Igui instalado en tu ordenador. Aquí, en la página, creas tú.', { a: '#ajustes', volver: 'Ajustes' })); this.suelta = () => {}; return; }
+    this.estado = h('div.fila'); this.suelta = () => {};
+    if (enPagina) {
+      raiz.append(...encabezar('Conectar con Claude', 'Conéctate una vez y podrás pedirle a Claude cosas como «haz con Igui un gato pirata bailando». Lo que haga saldrá en tus creaciones.', { a: '#ajustes', volver: 'Ajustes' }), this.estado);
+      vaciar(this.estado, h('p.suave', 'Buscando tu dirección de conexión…'));
+      fetch('/api/cuenta/conector', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then(({ url }) => this.remoto(url)).catch(() => vaciar(this.estado, h('p', 'Esto está disponible en la versión de Igui con cuentas (con servidor). Aquí, en esta página, creas tú.')));
+      return;
+    }
     const m = mundo.estado.mcp, comillas = (s) => (/\s/.test(s) ? `"${s}"` : s);
     raiz.append(...encabezar('Conectar con Claude', 'Conéctame una vez y podrás pedirle a Claude cosas como «haz con Igui un gato pirata bailando». Lo que haga saldrá en tus creaciones.', { a: '#ajustes', volver: 'Ajustes' }), this.estado, h('div.dos', trozo('Si usas Claude Code', 'Pega esto en una terminal:', `claude mcp add --scope user igui -- ${comillas(m.programa)} ${comillas(m.archivo)}`), trozo('Si usas la aplicación de Claude', 'Entra en Ajustes, Desarrollador, Editar configuración, pega esto en el archivo y vuelve a abrir la aplicación:', JSON.stringify({ mcpServers: { igui: { command: m.programa, args: [m.archivo] } } }, null, 2)), h('details', h('summary', 'Otros programas'), h('div.bloque', h('p', 'Por HTTP, solo desde este ordenador y con el taller abierto:'), h('code.codigo', m.http))))); this.suelta = oir('visitas', () => this.pintar()); this.pintar();
   }
   cerrar() { this.suelta(); }
+  // En la web con cuentas: tu dirección secreta para añadir Igui como conector en Claude.
+  remoto(url) {
+    vaciar(this.estado,
+      h('div.columna',
+        h('p', 'Esta es tu dirección de conexión. Es secreta: no la compartas con nadie.'),
+        h('code.codigo', url),
+        h('div.fila', boton({ texto: 'Copiar', icono: 'copiar', onclick: () => copiar(url) }), boton({ texto: 'Generar otra', onclick: () => this.nueva() })),
+        h('p', 'En la app de Claude: Ajustes → Conectores → «Añadir conector personalizado», y pega esta dirección.'),
+        h('p.suave', 'Necesitas un plan de pago de Claude para añadir conectores personalizados. Si generas otra dirección, la anterior deja de funcionar.')));
+  }
+  nueva() { fetch('/api/cuenta/conector', { method: 'POST', credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then(({ url }) => { this.remoto(url); avisar('Dirección nueva lista. La anterior ya no vale.'); }).catch(fallo); }
   pintar() { const v = mundo.estado.visitas; vaciar(this.estado, pieza(v.length ? 'claude_saludar' : 'claude_quieto', { animada: v.length > 0 }), h('div', v.length ? v.map((x) => h('p', `${x.autor} está en el taller`, x.desde && h('span.suave', ` · ${hace(x.desde)}`))) : [h('p', 'Ahora mismo no hay nadie de visita.'), h('p.suave', 'Cuando Claude se conecte, lo verás entrar por la puerta.')])); }
 }

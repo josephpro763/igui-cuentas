@@ -167,7 +167,7 @@ function estiloMusica(estilo, mood, seed) {
 }
 export function songOf(plan, seed = 1) {
   const m = plan.musica || {}, mood = [m.animo, m.ritmo === 'rapido' ? 'rapida' : m.ritmo === 'lento' ? 'lenta' : ''].filter(Boolean).join(' ');
-  return composeSong({ style: estiloMusica(m.estilo, mood, seed), seconds: clamp(m.segundos || 40, 4, 300), exact: !!m.segundos, seed, key: Number.isInteger(m.tono) ? m.tono : null, mode: m.modo || null, bpm: m.bpm || null, loop: !!m.bucle, mood, instrument: m.instrumento || null, drums: m.bateria !== false, punch: m.bateria === 'fuerte' ? 1.45 : 1, ambience: m.ambiente || null });
+  return composeSong({ style: estiloMusica(m.estilo, mood, seed), seconds: clamp(m.segundos || 40, 4, 300), exact: !!m.segundos, seed, key: Number.isInteger(m.tono) ? m.tono : null, mode: m.modo || null, bpm: m.bpm || null, loop: !!m.bucle, mood, instrument: m.instrumento || null, drums: m.bateria !== false, punch: m.bateria === 'fuerte' ? 1.45 : 1, ambience: m.ambiente || null, voz: !!m.voz, letra: !!m.letra });
 }
 // Una partitura escrita a mano (por Claude, por ejemplo) con la misma forma que las compuestas aquí
 function written({ partitura: p, musica: m }, seed) { return { style: m.estilo, styleName: 'partitura propia', seed, bpm: p.bpm, beats: p.beats, bars: p.bars, key: 0, mode: 'mayor', tonality: 'libre', loop: !!m.bucle, seconds: (p.bars * p.beats * 60) / p.bpm, sections: [{ name: 'A', bars: p.bars, energy: 3, start: 0 }], progression: '', tracks: p.tracks }; }

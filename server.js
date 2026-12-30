@@ -12,6 +12,22 @@ const DATOS = process.env.IGUI_DATOS || path.join(AQUI, 'datos'); // en Render, 
 const PORT = Number(process.env.PORT) || 8080;
 const cuentas = new Cuentas(DATOS);
 
+// Motor de Igui en diferido: el servidor arranca igual aunque el motor no esté construido.
+// Se carga la primera vez que Claude usa /mcp. Así login y web funcionan siempre.
+let mcp = null, motorFallo = null;
+async function motorMcp() {
+  if (mcp) return mcp;
+  if (motorFallo) throw motorFallo;
+  try {
+    process.env.IGUI_CASA ||= DATOS; // creaciones y datos del taller, junto a las cuentas
+    const { Igui } = await import('./engine/src/app/engine.js');
+    const { makeMcp } = await import('./engine/src/app/remote.js');
+    mcp = makeMcp({ igui: new Igui({ autor: 'Claude' }), cuentas, base: null });
+    return mcp;
+  } catch (e) { motorFallo = e; process.stderr.write(`igui-web: el motor no cargó: ${e.stack}\n`); throw e; }
+}
+const conectorUrl = (req, token) => `${seguro(req) ? 'https' : 'http'}://${req.headers.host}/mcp/${token}`;
+
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.ico': 'image/x-icon', '.ttf': 'font/ttf', '.mp4': 'video/mp4' };
 const CSP = "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 const MAX = 64 * 1024;
@@ -50,9 +66,22 @@ function estatico(req, res, p) {
   return file(req, res, at);
 }
 
-function route(req, res) {
+async function route(req, res) {
   const url = new URL(req.url, 'http://igui'), p = decodeURIComponent(url.pathname), M = req.method;
   const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '?';
+  // Conector MCP remoto: aquí es donde Claude habla con Igui (puerta abierta por el token de la cuenta).
+  const mm = /^\/mcp\/([A-Za-z0-9]+)\/?$/.exec(p);
+  if (mm) {
+    if (M === 'OPTIONS') { head(res, 204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'content-type, mcp-session-id, mcp-protocol-version', 'Access-Control-Max-Age': '86400' }); return res.end(); }
+    const h = await motorMcp(); return h.handle(req, res, mm[1]);
+  }
+  // Tu URL de conexión (solo con sesión abierta). POST genera una nueva (revoca la anterior).
+  if (p === '/api/cuenta/conector') {
+    const user = cuentas.quien(galleta(req, 'igui_sesion')); if (!user) no(401, 'Entra a tu cuenta para ver tu URL de conexión.');
+    if (M === 'GET') return json(res, { url: conectorUrl(req, cuentas.conector(user)) });
+    if (M === 'POST') return json(res, { url: conectorUrl(req, cuentas.conector(user, { nuevo: true })) });
+    no(405, 'Eso no se puede hacer aquí');
+  }
   if (p === '/api/cuenta/yo' && M === 'GET') return json(res, { usuario: cuentas.quien(galleta(req, 'igui_sesion')) });
   if (p === '/api/cuenta/registro' && M === 'POST') return body(req).then((b) => { frena(ip); const s = cuentas.registra(b.nombre, b.contra); json(res, { usuario: s.usuario }, 200, ponGalleta(req, s.token)); });
   if (p === '/api/cuenta/entrar' && M === 'POST') return body(req).then((b) => { frena(ip); const s = cuentas.entra(b.nombre, b.contra); json(res, { usuario: s.usuario }, 200, ponGalleta(req, s.token)); });

@@ -3,7 +3,24 @@ import { Rng } from '../core/rng.js';
 import { clamp } from '../core/math.js';
 import { MODES, MODE_NAMES, NOTE_NAMES, parseChord, scaleOver, notesIn, nearest, voicing, isMinor } from './theory.js';
 import { STYLES, BASSES, RHYTHMS, GM, GM_DRUMS } from './styles.js';
-import { RATE, secs, playNote, playDrum, reverb, echo, chorus, filter, master, writeWAV, VOICES } from './synth.js';
+import { RATE, secs, playNote, playVoz, playDrum, reverb, echo, chorus, filter, master, writeWAV, VOICES } from './synth.js';
+import { cantarMuestra } from './voz-muestra.js';
+
+// Letras sencillas (sílabas separadas por «-»), para cuando se pide que Igui cante con letra
+const LETRAS = {
+  base: ['la vi-da es pa-ra so-ñar', 'pin-ta el cie-lo de co-lor', 'con i-gui voy a cre-ar', 'ba-ja el sol so-bre el mar', 'un mun-do nue-vo por ha-cer', 'bri-lla la luz al des-per-tar', 'jun-tos va-mos a ju-gar', 'ca-mi-na-mos sin pa-rar'],
+  alegre: ['ho-la mun-do de co-lor', 'sal-ta y bai-la sin pa-rar', 'hoy el di-a es de re-ir', 'to-do bri-lla al des-per-tar', 'ven con-mi-go a vo-lar', 'can-ta fuer-te y a bai-lar'],
+  triste: ['la llu-via ca-e so-bre mi', 'te re-cuer-do en el a-dios', 'so-lo que-da el co-ra-zon', 'el vien-to lle-va mi voz', 'ba-jo la lu-na si-go a-qui'],
+};
+const quitaAcento = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+// Una sílaba cantable: su vocal (para los formantes) y su consonante de ataque
+function troza(p) { const s = quitaAcento(p.toLowerCase()); let v = 'a'; for (const ch of s) if ('aeiou'.includes(ch)) { v = ch; break; } const c = s[0] && !'aeiou'.includes(s[0]) ? s[0] : ''; return { c, v, txt: p }; }
+function letraDe(mood, rng) {
+  const grupo = /alegre|feliz|divertid|optimista/.test(mood || '') ? 'alegre' : /triste|melancol|oscur|dramatic|nostalg/.test(mood || '') ? 'triste' : 'base';
+  const banco = [...LETRAS[grupo], ...LETRAS.base], start = rng.int(0, banco.length - 1), lineas = banco.slice(start).concat(banco.slice(0, start));
+  const sil = []; for (const l of lineas) for (const w of l.split(' ')) for (const p of w.split('-')) sil.push(troza(p));
+  return { sil, texto: lineas.map((l) => l.replace(/-/g, '')).join('\n') };
+}
 
 const mod12 = (n) => ((n % 12) + 12) % 12;
 export const MUSIC_STYLES = Object.fromEntries(Object.entries(STYLES).map(([id, s]) => [id, s.name]));
@@ -190,7 +207,10 @@ function drumLine(style, { energy, bars, beats, rng, last, first }) {
 /**
  * Compone sin renderizar. opciones: { style, seconds, exact, seed, key, mode, bpm, loop, mood, instrument }
  */
-export function composeSong({ style = 'aventura', seconds = 40, exact = false, seed = 1, key = null, mode = null, bpm = null, loop = false, mood = null, instrument = null, drums = true, punch = 1, ambience = null } = {}) {
+export function composeSong({ style = 'aventura', seconds = 40, exact = false, seed = 1, key = null, mode = null, bpm = null, loop = false, mood = null, instrument = null, drums = true, punch = 1, ambience = null, voz = false, letra = false } = {}) {
+  // Voz APAGADA: el código de canto está guardado, pero las canciones salen instrumentales. Pon VOZ_ACTIVA = true para reactivarla.
+  const VOZ_ACTIVA = false;
+  const canta = VOZ_ACTIVA && (voz || letra), lyr = canta && letra ? letraDe(mood, new Rng(`letra:${style}:${seed}`)) : null, lyrAt = { i: 0 };
   const st = STYLES[style]; if (!st) throw new Error('Estilo musical desconocido: ' + style);
   const rng = new Rng(`musica:${style}:${seed}`), beats = st.beats || 4;
   let modes = st.modes; const bright = Object.fromEntries(Object.entries(modes).filter(([m]) => !isMinor(m))), dark = Object.fromEntries(Object.entries(modes).filter(([m]) => isMinor(m)));
@@ -215,8 +235,10 @@ export function composeSong({ style = 'aventura', seconds = 40, exact = false, s
       if (!themes[id]) themes[id] = melody({ rng: rng.fork('tema ' + id), chords, bars: sec.bars, beats, key: root, mode: m, opt: mel, cells: RHYTHMS[slot === 'B' ? mel.rb : mel.r], final: false, shift: slot === 'B' ? 2 : 0 });
       let theme = themes[id].filter((n) => n.t < sec.bars * beats).map((n) => ({ ...n }));
       if (sec.end) { theme = theme.filter((n) => n.t < (sec.bars - 1) * beats); theme.push({ t: (sec.bars - 1) * beats, d: beats, n: nearest(notesIn([0], root, mel.lo - 2, mel.hi + 2), theme.length ? theme[theme.length - 1].n : (mel.lo + mel.hi) / 2), v: 0.85 }); }
-      const second = mel.alt && !instrument && sec.name === 'B', t = second ? track('segunda melodía', mel.alt, { gain: mel.gain, rev: mel.rev, echo: mel.echo || 0, lead: true, pan: 0.08 }) : track('melodía', lead, { gain: mel.gain, rev: mel.rev, echo: mel.echo || 0, lead: true });
+      const second = mel.alt && !instrument && sec.name === 'B', t = second ? track('segunda melodía', mel.alt, { gain: mel.gain * (canta ? 0.4 : 1), rev: mel.rev, echo: mel.echo || 0, lead: true, pan: 0.08 }) : track('melodía', lead, { gain: mel.gain * (canta ? 0.4 : 1), rev: mel.rev, echo: mel.echo || 0, lead: true });
       for (const n of theme) t.notes.push({ ...n, t: n.t + off });
+      // Voz que canta la melodía (solo si se pide); baja las notas muy agudas para que sean cantables. Con letra, cada nota lleva su sílaba.
+      if (canta) { const vt = track('voz', 'voz', { gain: 1.12, rev: 0.12, pan: 0, canta: true }), laVoc = ['a', 'a', 'o', 'a', 'e']; for (const n of theme) { const sung = n.n > 74 ? n.n - 12 : n.n < 50 ? n.n + 12 : n.n, nota = { ...n, n: sung, t: n.t + off, v: Math.min(1, n.v * 0.9) }; nota.syl = letra ? lyr.sil[lyrAt.i++ % lyr.sil.length] : { c: 'l', v: laVoc[lyrAt.i++ % laVoc.length] }; vt.notes.push(nota); } }
       sec.theme = theme;
     }
     for (const layer of st.layers) {
@@ -230,7 +252,9 @@ export function composeSong({ style = 'aventura', seconds = 40, exact = false, s
     sec.start = bar; bar += sec.bars;
   });
 
-  const list = [...tracks.values()].filter((t) => t.notes.length).map((t) => ({ id: t.id, voice: t.voice, drum: t.drum, gain: t.gain, pan: t.pan || 0, rev: t.rev || 0, echo: t.echo || 0, chorus: !!t.chorus, duck: t.duck || 0, lead: !!t.lead, notes: t.notes.sort((a, b) => a.t - b.t) }));
+  // La voz canta ligada (legato): cada sílaba dura hasta la siguiente, para que no suene separada.
+  const vozT = tracks.get('voz'); if (vozT) { vozT.notes.sort((a, b) => a.t - b.t); for (let i = 0; i < vozT.notes.length - 1; i++) { const g = vozT.notes[i + 1].t - vozT.notes[i].t; if (g > 0) vozT.notes[i].d = Math.max(vozT.notes[i].d, g); } }
+  const list = [...tracks.values()].filter((t) => t.notes.length).map((t) => ({ id: t.id, voice: t.voice, drum: t.drum, canta: !!t.canta, gain: t.gain, pan: t.pan || 0, rev: t.rev || 0, echo: t.echo || 0, chorus: !!t.chorus, duck: t.duck || 0, lead: !!t.lead, notes: t.notes.sort((a, b) => a.t - b.t) }));
   // Ajuste humano y balanceo
   const h = st.human ?? 0.5;
   for (const t of list) for (const n of t.notes) {
@@ -240,7 +264,7 @@ export function composeSong({ style = 'aventura', seconds = 40, exact = false, s
     n.s += (h * rng.gauss() * 0.0045 * tempo) / 60; if (n.s < 0) n.s = 0; if (h && !t.drum) n.v = clamp(n.v * (1 + rng.gauss() * 0.03 * h), 0.1, 1);
   }
   const text = { key: NOTE_NAMES[root], mode: MODE_NAMES[m] };
-  return { style, styleName: st.name, seed, bpm: tempo, beats, bars, key: root, mode: m, tonality: `${text.key} ${text.mode}`, loop, seconds: bars * barTime, sections: sections.map(({ name, bars: b, energy, start }) => ({ name, bars: b, energy, start })), progression: book.A, tracks: list, ...(ambience ? { ambience } : {}) };
+  return { style, styleName: st.name, seed, bpm: tempo, beats, bars, key: root, mode: m, tonality: `${text.key} ${text.mode}`, loop, seconds: bars * barTime, sections: sections.map(({ name, bars: b, energy, start }) => ({ name, bars: b, energy, start })), progression: book.A, tracks: list, ...(ambience ? { ambience } : {}), ...(lyr ? { letra: lyr.texto } : {}) };
 }
 
 // ------------------------------------------------------------ render
@@ -262,6 +286,7 @@ export function renderSong(song, { onProgress = null } = {}) {
   song.tracks.forEach((t, ti) => {
     const buf = new Float32Array(N), seed = rng.fork(t.id);
     if (t.drum) for (const n of t.notes) playDrum(buf, Math.max(0, secs(n.s * beat) - 1), n.name, n.v);
+    else if (t.canta) for (const n of t.notes) cantarMuestra(buf, Math.max(0, secs(n.s * beat) - 1), n.n, Math.max(0.04, n.d * beat), n.v, n.syl, seed);
     else for (const n of t.notes) playNote(buf, Math.max(0, secs(n.s * beat) - 1), n.n, Math.max(0.04, n.d * beat), n.v, t.voice, seed);
     if (!t.drum && !/bajo|contrabajo/.test(t.voice)) filter(buf, t.voice === 'piano' ? 70 : 110, 'high', 0.7);
     if (t.duck && kicks) for (let i = 0; i < N; i++) buf[i] *= 1 - (1 - kicks[i]) * t.duck;
@@ -303,5 +328,5 @@ export function writeMIDI(song) {
 }
 
 export function songFiles(song, audio) {
-  return [{ id: 'audio', file: 'musica.wav', mime: 'audio/wav', data: writeWAV([audio.left, audio.right]), main: true }, { id: 'midi', file: 'partitura.mid', mime: 'audio/midi', data: writeMIDI(song) }];
+  return [{ id: 'audio', file: 'musica.wav', mime: 'audio/wav', data: writeWAV([audio.left, audio.right]), main: true }, { id: 'midi', file: 'partitura.mid', mime: 'audio/midi', data: writeMIDI(song) }, ...(song.letra ? [{ id: 'letra', file: 'letra.txt', mime: 'text/plain', data: Buffer.from(song.letra, 'utf8') }] : [])];
 }
